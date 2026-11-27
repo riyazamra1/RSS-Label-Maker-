@@ -28,7 +28,7 @@ The reference is a layout guide, not a fixed-size template. Users must be able t
 - Automatic English-to-Sinhala and English-to-Tamil product-name transliteration is a premium online feature with five free uses per installation/account allowance; after the five free uses, an active Premium subscription is required.
 - Manual Sinhala and Tamil product-name entry does not require the transliteration Premium entitlement; after account sign-in and email verification, it is available within the active licence.
 - Any printer installed and usable through the Windows printing subsystem.
-- Normal product management, design, preview and printing must work offline.
+- After a successful online sign-in and RSS Core session/licence validation, local product data, design, preview and printing should continue to work if connectivity is temporarily lost during that running session. A cold start/sign-in that cannot validate the RSS Core session must not grant workspace access. Account registration, email verification, password recovery and fresh licence/session validation require internet.
 - Online translation is used only to generate Sinhala and Tamil product-name suggestions from an English product name. Translation results are cached locally.
 - No automatic translation of any other field.
 - No deployment requirement; deliver a Windows installer after validation.
@@ -272,7 +272,7 @@ Requirements:
 
 ## 15. Non-functional requirements
 
-- Previously saved dashboard data may be viewed locally, but account session and licence validation require internet at launch. Label creation, editing and printing require a verified email and an active licence.
+- RSS Core session and licence validation require internet at application launch/sign-in. After successful validation, local product management, label design, preview and printing should continue during temporary connectivity loss in that running session. A cold offline launch must not bypass session validation. Label operations always require verified email and an active trial/paid licence.
 - Automatic English-to-Sinhala/Tamil transliteration requires internet and is Premium-gated after five successful free uses; manual Sinhala/Tamil entry remains free and offline.
 - Avoid data loss; autosave drafts or provide clear save state.
 - No silent text clipping, label overlap or page scaling.
@@ -291,7 +291,7 @@ Requirements:
 - Session recovery must restore label content and editing state, including text, field visibility, colours, fonts, element positions, dimensions and other design settings. If a complete recovery is not possible, clearly identify what was recovered and retain the recovery data for manual restoration.
 - Preserve the local SQLite database, products, templates, company records, application settings, cached transliterations and licence/entitlement information during updates. Database migrations must be backed up and recoverable.
 - If download, verification, installation, migration or restart fails, retain or restore the previous working application version and protect user data. Do not delete recovery checkpoints until the updated application has launched successfully and recovery has completed.
-- Update checks require internet; normal product management, label design, session recovery from local data and printing must remain available offline.
+- Update checks require internet. Local product management, label design, session recovery from local data and printing remain available offline after the current running session has passed RSS Core authentication and entitlement validation; offline cold-start access must not bypass that validation.
 - Do not silently overwrite user work or install an unverified update package.
 
 ## 16. Testing and acceptance criteria
@@ -340,3 +340,32 @@ Do not mark a milestone complete without code, build/test evidence and functiona
 - Do not commit blindly.
 - Do not claim build, printer or translation verification without actual test evidence.
 - No deployment without explicit user approval.
+
+
+## 19. AI-assisted development handoff (Google AI Studio and other coding assistants)
+
+This repository's `REQUIREMENTS.md` is the authoritative product specification. Any AI coding assistant must read this file before proposing or changing code. Do not replace, weaken or reinterpret approved requirements without asking the product owner.
+
+Development rules:
+- Treat this as a native C#/.NET 10 WPF Windows desktop application. Do not convert it to a web app, Electron app or WebView wrapper.
+- Preserve the mandatory RSS Core account, email-verification and licence gates. Never add a permanent Free plan or silently allow protected operations when authentication/licence validation fails.
+- Preserve the 14-day Premium trial and the approved licence types and entitlement rules.
+- Keep user product/design data local in SQLite. RSS Core is authoritative for account identity, email verification and licence/device entitlement.
+- Automatic English-to-Sinhala/Tamil transliteration is distinct from semantic translation, is online, uses five successful free requests, and is Premium-gated thereafter. Failed requests do not consume allowance. Manual Sinhala/Tamil entry remains available offline after authentication and within an active entitlement.
+- Keep the four independent Print on Pack controls (M.F.D, EXP.D, Batch Number, Net Weight) and their exact per-field behaviour.
+- Preserve saved Import By and Distributed By master records, product assignments/overrides, Pieces per Box and Automatic/Manual Per-Piece Price modes.
+- Preserve arbitrary physical dimensions, printer printable-area validation, actual-size output, overflow warnings, Sinhala/Tamil shaping, PDF/Excel/CSV workflows, backup/restore and safe updater/rollback requirements.
+- Do not claim a feature is complete because a UI control or placeholder exists. Require implementation evidence, successful build/tests and functional verification. Mark unverified hardware, email, printer and updater behaviour as pending.
+- Before editing, inspect the existing code and tests. Make the smallest coherent change, avoid duplicate implementations, and do not overwrite user data or unrelated work.
+- Do not add secrets, API keys, passwords, private tokens or provider credentials to source control. Use protected configuration/secrets and secure local credential storage.
+- Do not create external resources, deploy services, publish releases, merge the draft PR or change production data without explicit approval.
+- Keep PR #2 open as a draft until the owner completes real account registration, verification-email, password recovery, licence, Windows installation and functional acceptance tests.
+- If a requirement is ambiguous or conflicts with another section, report the conflict and ask before changing product behaviour. The explicit account/session rules in Sections 2, 11 and 15 take precedence over older offline wording.
+- At the start of a task, report the target branch, relevant files, and whether the work changes requirements, implementation or tests. At completion, report exact files/commit, build/test evidence and outstanding manual tests.
+
+Google AI Studio usage:
+1. Add this repository to the AI Studio project context or upload `REQUIREMENTS.md` as a project knowledge/reference file.
+2. Ask the assistant to read the full specification before coding and to inspect the current branch implementation.
+3. Provide the current GitHub branch and commit when starting a coding session; do not assume the model has live repository access unless a GitHub integration/tool is connected.
+4. Ask it to produce a requirements-to-code gap list before implementing a large feature.
+5. Require changes to be made against the existing architecture and to include tests and a concise change report.
